@@ -46,10 +46,16 @@ claim_failure(string cause, key source) {
 default {
 	state_entry() {
 		me = llGetKey();
-		myName = gdSanitizeName(gets(getp(LINK_THIS, [PRIM_DESC]), 0));
+		myName = gets(getp(LINK_THIS, [PRIM_DESC]), 0);
+		myName = gdSanitizeName(myName);
 		
 		if(gdValidateName(myName) != TRUE) {
 			gdAlert("Grid DNS host " + (string)me + " cannot initialize without a valid name; got: " + myName);
+			return;
+		}
+		
+		if(gdDetectNamespaceViolations_Client(myName, me)) {
+			gdAlert("Grid DNS host " + (string)me + " cannot initialize with name '" + myName + "' due to a namespace violation");
 			return;
 		}
 		
@@ -92,6 +98,8 @@ default {
 	}
 	
 	listen(integer c, string n, key id, string m) {
+		echo("/me <<< " + (string)id + ": " + m);
+		
 		float now = llGetTime();
 		
 		list args = gdSplitMessage(m);
@@ -163,7 +171,30 @@ default {
 			
 			// behavior depends on whether we just announced:
 			if(now - last_claim_time <= gdYieldPeriod) {
-				// they reacted quickly to us, assume it's an incumbent
+				// they reacted quickly to us, assume it's an incumbent unless we can prove they're trespassing on our namespace
+				if(contains(gdPrimaryRecordTypes, type)) {
+					key subject = getk(args, 5);
+					if(llGetOwnerKey(subject) != llGetOwner() // check this here to make sure we don't run into nameless owner trouble
+					&& gdDetectNamespaceViolations_Client(name, subject)) {
+						// they're trespassing, shoot them down
+						
+						gdTell(id, gdRecordMessage(my1));
+						
+						integer nti = llListFindList(anticipated_drops, [id, record]);
+						if(!~nti) {
+							anticipated_drops += [now + gdDropWaitPeriod, id, record];
+							llSetTimerEvent(1.0);
+						} else if(~nti) {
+							// this same remote host is repeating a record we think is wrong
+							// walk away from conflict to avoid spamming the network
+							anticipated_drops = delrange(anticipated_drops, nti - 1, nti + 1);
+							claim_failure(gdcRecord, id);
+						}
+						
+						return;
+					}
+				} // can't debunk a special record
+				
 				claim_failure(cmd, id);
 				
 			} else {
@@ -221,6 +252,8 @@ default {
 	}
 	
 	timer() {
-		
+		if(count(anticipated_drops)) {
+			
+		}
 	}
 }
