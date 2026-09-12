@@ -1,12 +1,12 @@
 
 A. V. Lazuli \<support@nanite-systems.com\>
 Nanite Systems Communications Corporation (NANOCOM)
-August 2026
+September 2026
 
 Signals Protocol Working Group
 # PUBLIC MEMO
 
-VERSION 0.2.0
+VERSION 0.3.0
 
 # The Grid Domain Name Service Protocol
 
@@ -72,9 +72,10 @@ Copyright (C) Nanite Systems Communications Corporation (2026).  All Rights Rese
   5.13. `SUBSCRIBE` and `UNSUBSCRIBE`
 6.0. Claim Superiority
   6.1. Claim Disputation Process
+    6.1.1. Anticipated Drops
   6.2. Claim Superiority Criteria
     6.2.1. Extensions to Claim Superiority Criteria
-  6.2. Registration Eligibility in Hierarchical Settings
+  6.3. Registration Eligibility in Hierarchical Settings
 7.0. Resolution Rules
   7.1. Name Validation
   7.2. Claim Validation
@@ -585,7 +586,7 @@ The supported subtypes are:
 | `REGISTRANT` | UUID        | ffffffff-ffff-ffff-ffff-ffffffffffff | The UUID that created the Record   |
 | `CONTACT`    | string(256) | eisacentral.resident                 | A name or address for a supervisor |
 | `EXPIRY`     | timestamp   | 2023-08-21T20:51:05Z                 | When the Primary Record expires    |
-| `WEXPIRY`    | timestamp or "never" | 2023-08-21T20:51:05Z       | When the `W` Record expires        |
+| `WEXPIRY`    | timestamp or "never" | 2023-08-21T20:51:05Z        | When the `W` Record expires        |
 | `NS`         | name        | eisa.ns                              | The regional server responsible that last reported the Primary Record |
 
 (Note that string fields MUST NOT contain characters outside the range 32-126 due to transport protocol restrictions.)
@@ -696,7 +697,7 @@ gDNS personal servers may respond to `LIST` Messages, in which case they should 
 
 Regional servers should automatically create ancestor nodes so that `LIST` will still function even when the \<prefix\> itself has never been claimed, and personal servers should return responses when an ancestor is `LIST`ed even if that ancestor is not known to be claimed by the personal server.  These may be extremely large datasets, so the transmission rate should be throttled to prevent queue saturation.
 
-To limit abuse, `LIST` may not query the names u, ., g, or any name with a `SURNAME` record.
+To limit abuse and prevent flooding, `LIST` is not valid for the names u, ., g, or any name with a `SURNAME` record.  Conforming servers MUST NOT return results for descendant nodes if these names are queried, but MAY return results for the names themselves.
 
 
 ## 5.5. `NAME`
@@ -831,37 +832,54 @@ After receiving a `SUBSCRIBE` Message, the gwDNS global server should respond wi
 Since Grid DNS is designed to be a decentralized protocol, conflicts are possible.  This process is referred to as disputing a staked Claim.  All participating devices MUST have a set of rules that guarantee naming conflicts have a reliable mechanism for resolution when they occur.
 
 
-### 6.1. Claim Disputation Process
+## 6.1. Claim Disputation Process
 
 From the perspective of a junior Claimant, the decentralized disputation mechanism works as follows:
 
-1. When an object is assigned a name, rezzed, or enters a region, it announces a Claim by broadcasting a Primary `RECORD` Message to the entire region with `llRegionSay()`.
+1. When a host is assigned a name, rezzed, or enters a region, it announces a Claim by broadcasting a Primary `RECORD` Message to the entire region with `llRegionSay()`.
 
-2. If another `RECORD` Message arrives within 2 seconds of simulated time, and it describes a Primary Record for the same name but has a different Record Type or Content, then this is called an Challenge.  Under most circumstances, Claims must be abandoned when a Challenge is received in this time window, even if the Challenge appears to describe an inferior Claim.
+2. If another `RECORD` Message arrives within a critical period after this (2 seconds of simulated time), and it describes a Primary Record for the same name but has a different Record Type or Content, then this is called an Challenge.  Normally, Claims must be abandoned when a Challenge is received in this time window, even if the Challenge appears to describe an inferior Claim.
 
-3. Having been challenged, the object making the Claim abandons its Claim by sending a `DROP` Message for the Primary `RECORD` it just sent out.
+3. If the host decides to abandon its Claim, it broadcasts a `DROP` Message to negate the Primary `RECORD` it just sent out.
+
+4. However, if a conflicting `RECORD` Message arrives at any other time, then the host should challenge it by transmitting its own `RECORD` Message to the source of the conflicting `RECORD`, and add the offending `RECORD` message to its list of Anticipated Drops, described in Section 6.1.1.
+
+5. Caveat: If a conflicting `RECORD` Message arrives during the critical period described above, and the host is certain that the other party is trespassing in reserved namespace (see Section 6.2), then it MAY issue a counter-challenge by repeating its own `RECORD` at the designated target.  The offending Message is added to the host's list of Anticipated Drops, described in Section 6.1.1.
 
 The Claim superiority rules are generally evaluated by an Incumbent upon receipt of a junior Claim.  From the perspective of an Incumbent, the disputation mechanism will appear to be:
 
 1. A `RECORD` Message is received containing a Primary Record, which pertains to a name that the Incumbent has already assigned to a certain UUID, transferring that Primary Record to a new UUID.
 
-2. The Incumbent evaluates the criteria below to decide whether it should cede the name in dispute with a `DROP` broadcast or challenge the Claim by transmitting the expected `RECORD` Message to the other party.
+2. The Incumbent evaluates the criteria below to decide whether it should cede the name in dispute with a `DROP` broadcast or challenge the Claim by transmitting the expected `RECORD` Message to the other party.  The offending record is added to the Anticipated Drops list, described below.
 
 
-### 6.2. Claim Superiority Criteria
+### 6.1.1. Anticipated Drops
 
-When two devices claim the same name, the name should ideally go to the device for which the name is best suited.  This means that:
+When a host intentionally issues a Challenge by transmitting its desired Primary `RECORD` Message to another party that has sent a conflicting Primary `RECORD` Message, there is a decent chance that poor or non-conforming implementations will continue sending Counterchallenges.  To prevent this from resulting in a perpetual loop, conforming hosts MUST implement a list of Anticipated Drops, which contain the text of the offending Primary Record, the UUID of the offending party, and the time at which the offending `RECORD` Message was first received.
+
+The Anticipated Drops list is used as follows:
+
+Success: If a `DROP` Message is received matching one of the Records in the host's Anticipated Drops list, then the Challenge is considered successful, and that Record's entry is removed from the list.  The host SHOULD then rebroadcast its original `RECORD` to the whole region, so that third parties have the most up-to-date information.
+
+Failure: If a `RECORD` Message is received matching one of the Records in the host's Anticipated Drops list, then that is considered a denial of the Challenge, or a Counterchallenge.  If this happens, the host MUST abandon the name by broadcasting its own `DROP` and either going dormant or seeking a new name.  Failure to abandon a name after a Challenge has been refused is a catastrophic violation of the Standard.  Hosts MUST NOT refuse to accept failure.
+
+Timeout: If an entry on the Anticipated Drops list reaches a critical age (5 seconds is RECOMMENDED) then the host should verify that the conflicting party is still present in the region.  If the other party is present, then it is assumed that the Challenge has been ignored, and the Challenge must be treated as a failure, as described above.  Otherwise the Challenge should be treated as a success, and the host's Primary Record should be rebroadcast.
+
+
+## 6.2. Claim Superiority Criteria
+
+In principle, when two devices claim the same name, the name ideally goes to the device for which the name is best suited.  This means that:
 
 1. Reserved names should be prioritized: If the disputed name begins with a surname.firstname combination, and only one device belongs to the user firstname.surname as determined by `llGetUsername()`, then that claim wins, as the other claim is trespassing on a personal domain.  Hosts SHOULD NOT attempt to moderate the 'u' or 'g' namespaces, and are NOT REQUIRED to use `llRequestUsername()` to locate information on avatars that the region has not cached.  Personal servers SHOULD attempt to flag trespassers into their owner's 'u' namespace by broadcasting cancellations using the `DROP` Message, but MUST NOT cancel trespassers into the surname.firstname space.
 
 2. Incumbents should be protected: The device that has been using the name the longest should win, to protect unintended usurpation of name usage.  Conflict discovery usually happens right after a name first enters use (as new claims are broadcasted to the entire region) so any challenge that arrives in good faith within 1-2 seconds of a device adopting a new name is almost certainly from a legitimate incumbent, and should result in a defeat for the newly-named object.
 
-3. Walk away from conflict: Tiebreaking mechanisms such as object age, UUID, and protocol version can all be manipulated by a bad actor.  The only reliable solution is to avoid using a disputed name entirely.
+3. Walk away from conflict: Tiebreaking mechanisms such as object age, UUID, and protocol version can all be manipulated by a bad actor.  The only reliable solution, if a Challenge fails, is to avoid using a disputed name entirely.
 
 Mechanisms for detecting and dealing with bad actors are discussed in Section 8.0.
 
 
-## 6.2.1. Avoiding Collisions with Automatically Generated Names
+### 6.2.1. Avoiding Collisions with Automatically Generated Names
 
 Accidental name conflicts are most likely to occur when a large number of objects using the same automatically-generated naming scheme are rezzed simultaneously, such as when rezzing a prebuilt structure with a large number of gDNS-aware devices inside it.  No specific strategy for handling this situation is mandated by the protocol specification, as name generation is outside its scope. However, the following advice may be useful:
 
