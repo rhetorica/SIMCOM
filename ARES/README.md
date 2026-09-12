@@ -1,0 +1,1 @@
+This directory contains certain headers borrowed from [ARES](https://github.com/rhetorica/ARES-SDK/). Please review the individual licenses as established at the start of each file.
