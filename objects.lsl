@@ -46,19 +46,23 @@
 #endif
 
 #ifndef setp
-	#define setp llSetLinkPrimitiveParamsFast
+	#define setp(__link, ...) llSetLinkPrimitiveParamsFast(__link, __VA_ARGS__)
 #endif
 
 #ifndef getp
-	#define getp llGetLinkPrimitiveParams
+	#define getp(__link, ...) llGetLinkPrimitiveParams(__link, __VA_ARGS__)
 #endif
 
 #ifndef geto
-	#define geto llGetObjectDetails
+	#define geto(__uuid, ...) llGetObjectDetails(__uuid, __VA_ARGS__)
 #endif
 
 #ifndef object_pos
 	#define object_pos(__object) llList2Vector(llGetObjectDetails(__object, [OBJECT_POS]), 0)
+#endif
+
+#ifndef link_desc
+	#define link_desc(__link) llList2String(llGetLinkPrimitiveParams(__link, [PRIM_DESC]), 0)
 #endif
 
 #ifndef object_exists
@@ -78,6 +82,11 @@
 #define OVER_256 0.00390625
 
 
+#ifndef TEXTURE_SPROINK
+	// test asset:
+	#define TEXTURE_SPROINK "292fade1-c603-405f-a70b-5f17836f8d8e"
+#endif
+
 // list_prims(): quickly list prims in local, useful as a debugging tool since firestorm can't reliably keep prims in order
 
 list_prims() {
@@ -85,5 +94,20 @@ list_prims() {
 	while(pi--)
 		llOwnerSay("Link " + (string)(pi+1) + ": " + llGetLinkName(pi+1) + "\n" + llList2String(llGetLinkPrimitiveParams(pi+1, [PRIM_DESC]), 0));
 }
+
+#define bounds(_low,     _val, _high) ((_low <= _val) && (_high >  _val))
+#define bounds_in(_low,  _val, _high) ((_low <= _val) && (_high >= _val))
+#define bounds_ex(_low,  _val, _high) ((_low <  _val) && (_high >  _val))
+#define bounds_odd(_low, _val, _high) ((_low <  _val) && (_high >= _val))
+
+#define between(_low,    _val, _high) bounds_ex(_low, _val, _high)
+
+#define within(_low,     _val, _range) bounds(    _low, _val, (_low + _range))
+#define within_in(_low,  _val, _range) bounds_in( _low, _val, (_low + _range))
+#define within_ex(_low,  _val, _range) bounds_ex( _low, _val, (_low + _range))
+#define within_odd(_low, _val, _range) bounds_odd(_low, _val, (_low + _range))
+
+// do two spans overlap?
+#define overlaps(_low1, _high1, _low2, _high2) (bounds_in(_low1, _low2, _high1) || bounds_in(_low1, _high2, _high1) || bounds_in(_low2, _low1, _high2))
 
 #endif // _OBJECTS_LSL_

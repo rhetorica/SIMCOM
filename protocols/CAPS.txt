@@ -1,12 +1,21 @@
 
+  ▄█▀▀▀▄       █      ██▀▀▀▀█▄  ▄█▀▀▀▀▄  
+▄█▀     █     ███     ██    ██  ██    ▀  
+██           █  ██    ██▄▄▄▄█▀  ▀██▄▄   
+██          █    ██   ██          ▀▀██▄   
+▀█▄     █  █▄▄▄▄▄▄██  ██        ▄    ██   
+  ▀█▄▄▄▀  █        ██ ██        ▀▄▄▄▄█▀  
+
+CAPABILITIES ACCESS PROTOCOL FOR SECOND LIFE
+
 A. V. Lazuli <support@nanite-systems.com>
 Nanite Systems Communications Corporation (NANOCOM)
-July 2026
+September 2026
 
 Signals Protocol Working Group
 PUBLIC MEMO
 
-VERSION 0.5.2
+VERSION 0.5.3
 
 
 Status of this Memo
@@ -358,7 +367,7 @@ Inquiring clients that present a user interface documenting discovered CAPS host
  - cargo: Holds goods, resources, or robots during transit.
  - charge: Recharges electronics.
  - chem: Conducts a chemical reaction or stores chemicals.
- - clean: Removes contaminants.
+ - clean: Proactively or passively removes contaminants (e.g. a vacuum cleaner or air scrubber).  Not the same as 'waste'.
  - comm: Provides an interface for long-distance or human-readable communications, such as a telephone or satellite receiver.
  - control: Integrates signals and makes decisions.
  - cryo: Removes heat.
@@ -393,7 +402,8 @@ Inquiring clients that present a user interface documenting discovered CAPS host
  - thermal: Generates heat.
  - travel: Facilitates movement in some unspecified way other than a vehicle, e.g. a teleporter or jump pad.
  - vehicle: Holds individuals and provides transit.  Do not combine with purposes necessary for a vehicle to function (e.g. 'motor' or 'engine')
- - vendor: Handles money.
+ - vendor: Receives money, typically in exchange for items.
+ - waste: Accepts deposits of unwanted items (e.g. a recycling bin.)  Not the same as 'clean'.
 
 
 Appendix B: HW-CAPS Channels

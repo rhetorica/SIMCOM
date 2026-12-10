@@ -193,7 +193,7 @@ string ba2str(binarr ba) {
 		if(c == ba_null_char)
 			output += BA_EMPTY;
 		else if(c == BA_BLACKOUT)
-			output += BA_FULL
+			output += BA_FULL;
 		else {
 			integer s = 0;
 			while(s < BA_PACK_RATE) {

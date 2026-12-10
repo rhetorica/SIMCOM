@@ -1,10 +1,26 @@
+/*
+ *
+ *     ▄█▀▀▀▄       █      ██▀▀▀▀█▄  ▄█▀▀▀▀▄  
+ *   ▄█▀     █     ███     ██    ██  ██    ▀  
+ *   ██           █  ██    ██▄▄▄▄█▀  ▀██▄▄   
+ *   ██          █    ██   ██          ▀▀██▄   
+ *   ▀█▄     █  █▄▄▄▄▄▄██  ██        ▄    ██   
+ *     ▀█▄▄▄▀  █        ██ ██        ▀▄▄▄▄█▀  
+ *
+ *   CAPABILITIES ACCESS PROTOCOL FOR SECOND LIFE
+ *
+ */
+
 #include <utils.lsl>
 #include <objects.lsl>
 
 // permissively-licensed:
 #include "ARES/api/version-compare.h.lsl"
+#include "ARES/api/database.h.lsl"
 
-#define CAPS_AV_VERSION "0.4"
+#define ENABLE_DATABASE
+
+#define CAPS_AV_VERSION "0.4.1"
 
 #define C_CAPS 411
 #define C_RLV_NOTIFY 300000411
@@ -55,6 +71,7 @@ refresh_services() {
 			#endif
 		}
 	}
+	
 	integer si = count(services);
 	while(si > 0) {
 		si -= 3;
@@ -67,12 +84,21 @@ refresh_services() {
 			}
 		}
 	}
+	
+	#ifdef ENABLE_DATABASE
+		setdbl("caps", ["service"], jsarray(services));
+	#endif
+	
 	echo("@getinvworn:" + RLV_PATH + "=" + (string)C_RLV_STATUS);
 }
 
 finish_refresh_services() {
 	#ifdef CAPS_TRACE
 		echo("CAPS: Final services state: " + concat(services, "|"));
+	#endif
+	
+	#ifdef ENABLE_DATABASE
+		setdbl("caps", ["service"], jsarray(services));
 	#endif
 }
 
@@ -176,6 +202,10 @@ default {
 					}
 				}
 				
+				#ifdef ENABLE_DATABASE
+					setdbl("caps", ["service"], jsarray(services));
+				#endif
+				
 			} else if(cmd == "connect") {
 				#ifdef CAPS_TRACE
 					echo(m);
@@ -214,9 +244,11 @@ default {
 						} else if(service_state & STATUS_FULL) {
 							tell(id, rc, "error " + service + " full");
 						} else if(service_state & STATUS_ACTIVE) {
+							#ifdef PROVISIONER_SERVICE_NAME
 							if(service == PROVISIONER_SERVICE_NAME)
 								tell(id, rc, "ready " + service + " " + (string)llGetLinkKey(LINK_ROOT) + " " + (string)PROVISIONER_SERVICE_CHANNEL);
 							else
+							#endif
 								tell(id, rc, "ready " + service);
 							
 							// TODO: mechanism for self-informing
@@ -229,6 +261,9 @@ default {
 							echo("connect: new service state " + (string)service_state);
 						#endif
 						services = alter(services, [service_state], si + 2, si + 2);
+						#ifdef ENABLE_DATABASE
+							setdbl("caps", ["service"], jsarray(services));
+						#endif
 					} else {
 						tell(id, rc, "error " + service + " unsupported");
 					}

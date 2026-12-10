@@ -1,3 +1,15 @@
+/*
+ *
+ *     ▄█▀▀▀▄       █      ██▀▀▀▀█▄  ▄█▀▀▀▀▄  
+ *   ▄█▀     █     ███     ██    ██  ██    ▀  
+ *   ██           █  ██    ██▄▄▄▄█▀  ▀██▄▄   
+ *   ██          █    ██   ██          ▀▀██▄   
+ *   ▀█▄     █  █▄▄▄▄▄▄██  ██        ▄    ██   
+ *     ▀█▄▄▄▀  █        ██ ██        ▀▄▄▄▄█▀  
+ *
+ *   CAPABILITIES ACCESS PROTOCOL FOR SECOND LIFE
+ *
+ */
 
 // Generic CAPS listening device
 

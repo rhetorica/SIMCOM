@@ -17,6 +17,18 @@
 #include <objects.lsl>
 #include <gdns.lsl>
 
+
+#ifdef SILENT
+	#define QUIET
+	#undef gdAlert
+	#define gdAlert ; //
+#endif
+
+#ifdef QUIET
+	#undef gdLog
+	#define gdLog ; //
+#endif
+
 // Do we believe we currently hold our desired name?
 integer claim_active = TRUE;
 
@@ -98,7 +110,9 @@ default {
 	}
 	
 	listen(integer c, string n, key id, string m) {
-		echo("/me <<< " + (string)id + ": " + m);
+		#ifdef VERBOSE
+			echo("/me <<< " + (string)id + ": " + m);
+		#endif
 		
 		float now = llGetTime();
 		
@@ -253,7 +267,8 @@ default {
 	
 	timer() {
 		if(count(anticipated_drops)) {
-			
+			claim_failure(gdcRecord, getk(anticipated_drops, 1));
 		}
+		llSetTimerEvent(0);
 	}
 }

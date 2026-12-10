@@ -43,7 +43,7 @@
 
 
 // integer strlen(string s): returns the length of the specified string in characters; see also strlen_byte()
-#define strlen llStringLength
+#define strlen(...) llStringLength(__VA_ARGS__)
 
 // string substr(string s, integer x, integer y): returns a contiguous substring of the specified string, starting from position x and ending at position y, inclusive of both end-points; negative indices count from the end of the string
 #define substr(_haystack, _start, _end) llGetSubString(_haystack, _start, _end)
@@ -52,69 +52,69 @@
 #define strpos(_haystack, _needle) llSubStringIndex(_haystack, _needle)
 
 // string strdelete(string s, integer x, integer y): returns a copy of a string with the subrange [x, y] removed, inclusive of both endpoints; negative indices count from the end of the string
-#define strdelete llDeleteSubString
+#define strdelete(...) llDeleteSubString(__VA_ARGS__)
 
 // string delstring(string s, integer x, integer y): returns a copy of a string with the subrange [x, y] removed, inclusive of both endpoints; negative indices count from the end of the string
-#define delstring llDeleteSubString
+#define delstring(...) llDeleteSubString(__VA_ARGS__)
 
 
 // integer ucount(list x): returns TRUE if x is non-empty
 #define ucount(...) (__VA_ARGS__ != [])
 
 // integer count(list x): returns the number of elements in x
-#define count llGetListLength
+#define count(...) llGetListLength(__VA_ARGS__)
 
 
 // integer geti(list x, integer n): returns the value of an integer element at position n in list x, or 0 if element n is not an integer; negative indices count from the end of the list
-#define geti llList2Integer
+#define geti(...) llList2Integer(__VA_ARGS__)
 
 // string gets(list x, integer n): returns the value of a string (or key) element at position n in list x, or "" if element n is not a string (or key); negative indices count from the end of the list
-#define gets llList2String
+#define gets(...) llList2String(__VA_ARGS__)
 
 // key getk(list x, integer n): returns the value of a key (or string) element at position n in list x, or "" if element n is not a key (or string); negative indices count from the end of the list
-#define getk llList2Key
+#define getk(...) llList2Key(__VA_ARGS__)
 
 // vector getv(list x, integer n): returns the value of a vector element at position n in list x, or ZERO_VECTOR if element n is not a vector; negative indices count from the end of the list
-#define getv llList2Vector
+#define getv(...) llList2Vector(__VA_ARGS__)
 
 // rotation getr(list x, integer n): returns the value of a rotation element at position n in list x, or ZERO_ROTATION if element n is not a rotation; negative indices count from the end of the list
-#define getr llList2Rot
+#define getr(...) llList2Rot(__VA_ARGS__)
 
 // float getf(list x, integer n): returns the value of a float element at position n in list x, or 0.0 if element n is not a float; negative indices count from the end of the list
-#define getf llList2Float
+#define getf(...) llList2Float(__VA_ARGS__)
 
 
 // list sublist(list b, integer x, integer y): returns a new list containing the elements of list b, from the subrange [x, y], inclusive of both endpoints
-#define sublist llList2List
+#define sublist(...) llList2List(__VA_ARGS__)
 
 
 // list alter(list haystack, list needle, integer x, integer y): returns a new list containing the elements of list haystack prior to position x, followed by the elements of list needle, and then the elements of list haystack after list y, thereby replacing the range [x, y] in list haystack (inclusive) with the contents of list needle; negative indices count from the end of list haystack
-#define alter llListReplaceList
+#define alter(...) llListReplaceList(__VA_ARGS__)
 
 // string getjs(string json, list subscripts): extracts a fragment of JSON from a larger JSON string by following the specified subscripts. Atomic strings are returned unquoted. An empty subscript list returns the entire string json, unaltered. If the subscripts do not address an extant element, JSON_INVALID is returned. JSON objects must be indexed by string and JSON arrays must be indexed by integers.
-#define getjs llJsonGetValue
+#define getjs(...) llJsonGetValue(__VA_ARGS__)
 
 // string setjs(string json, list subscripts, string value): returns a copy of string json with an element substituted. The element to substitute must be specified by the provided subscripts. Subscripts can be used to force the creation of new elements, either by appending string subscripts (to create nested objects) or through the use of the special JSON_APPEND subscript value to add to the end of an array. Values are interpreted as JSON first, numbers second, and strings third, so "1.0" will become a number, but "[1.0]" will become an array containing a number. The special value JSON_DELETE can be used to remove an element, and the values JSON_TRUE and JSON_FALSE are used to store booleans. You should sanitize your input to prevent storing the characters [, ], {, or } in string values, as the JSON parser is incomplete and will interpret these as evidence of corruption even when other implementations accept them. Always check the return value for JSON_INVALID, as this is evidence of an unsuccessful operation and will occur even when trying to JSON_DELETE an element that does not exist--otherwise you will lose data.
-#define setjs llJsonSetValue
+#define setjs(...) llJsonSetValue(__VA_ARGS__)
 
 // integer etype(list x, integer n): returns a numeric constant describing the type of the element at position n in list x. Possible return values are TYPE_INVALID, TYPE_INTEGER, TYPE_FLOAT, TYPE_STRING, TYPE_KEY, TYPE_VECTOR, and TYPE_ROTATION (0-6).
-#define etype llGetListEntryType
+#define etype(...) llGetListEntryType(__VA_ARGS__)
 
 // string jstype(string json, list subscripts): as getjs(), but returns the type of an element instead of its actual value. Possible return values are JSON_INVALID, JSON_OBJECT, JSON_ARRAY, JSON_NUMBER, JSON_STRING, JSON_NULL, JSON_TRUE, and JSON_FALSE (U+FDD0 through UFDD7).
-#define jstype llJsonValueType
+#define jstype(...) llJsonValueType(__VA_ARGS__)
 
 // echo(string message): sends a string directly to the owning agent's viewer; equivalent to llOwnerSay(). Maximum limit is 1024 bytes.
-#define echo llOwnerSay
+#define echo(...) llOwnerSay(__VA_ARGS__)
 
-// tell(key id, integer c, string message): sends a string to the specified object id on channel c. If id is an avatar, all attachments will receive it. If id is the root of a linkset, all links will receive it. Maximum limit for message is 256 bytes if c is negative, otherwise 1024 bytes.
-#define tell llRegionSayTo
+// tell(key id, integer c, string message): sends a string to the specified object id on channel c. If id is an avatar, all attachments will receive it. If id is the root of a linkset, all links will receive it. Maximum limit for message is 1024 bytes.
+#define tell(...) llRegionSayTo(__VA_ARGS__)
 
 
 // string list2js(string type, list x): returns a string that is a representation of the values in list x as encoded into the specified type (which must be one of JSON_OBJECT or JSON_ARRAY). All types other than integers and floats will be converted into quoted strings, but strings that resemble JSON (due to starting and ending with [] or {}) will be interpreted as JSON. If converting into JSON_OBJECT, the source list will be interpreted as having a stride of 2, with even-numbered elements becoming the keys of the new object, and odd-numbered elements becoming values.
-#define list2js llList2Json
+#define list2js(...) llList2Json(__VA_ARGS__)
 
 // list js2list(string json): returns a list that contains every element of the original JSON object or array atomized. Nested values are left as strings. Vectors, rotations, and keys previously converted into strings by list2js() are left as strings. Objects are converted into lists with a stride of 2, where even-numbered elements are the original JSON's keys and odd-numbered elements are their corresponding values.
-#define js2list llJson2List
+#define js2list(...) llJson2List(__VA_ARGS__)
 
 // string jsarray(list x): returns a JSON string containing the elements of list x. All types other than integers and floats will be converted into quoted strings, but strings that resemble JSON (due to starting and ending with [] or {}) will be interpreted as JSON.
 #define jsarray(...) llList2Json(JSON_ARRAY, (list)(__VA_ARGS__))
@@ -123,18 +123,18 @@
 #define jsobject(...) llList2Json(JSON_OBJECT, (list)(__VA_ARGS__))
 
 // list jskeys(string json): returns a list containing only the key names of the provided JSON object. Will misbehave if fed a JSON array by accident. Equivalent to Object.keys(obj) in Javascript.
-#define jskeys(__jso) llList2ListStrided(llJson2List(__jso), 0, LAST, 2)
+#define jskeys(_jso) llList2ListStrided(llJson2List(_jso), 0, LAST, 2)
 
 
 // list jsvalues(string json): returns a list containing only the values of the provided JSON object. Will misbehave if fed a JSON array by accident. Equivalent to Object.values(obj) in Javascript.
-#define jsvalues(__jso) llList2ListStrided(llDeleteSubList(llJson2List(__jso), 0, 0), 0, LAST, 2)
+#define jsvalues(_jso) llList2ListStrided(llDeleteSubList(llJson2List(_jso), 0, 0), 0, LAST, 2)
 
-// list json(text): embeds raw text as a string, useful for putting JSON directly into your source code.
+// string json(text): embeds raw text as a string; useful for putting JSON directly into your source code.
 #define LITERAL(...) #__VA_ARGS__
 #define json(...) LITERAL(__VA_ARGS__)
 
 // linked(integer t, integer n, string m, key id): sends a link_message() event to linked prim t, with the parameters n, m, and id. Be careful when using link_message() for complex applications, as it can not only run out of event queue space (~64 events can be queued before silent dropping occurs), but also trigger an immense amount of pointless LSL executions (64 messages received by 64 scripts = 4096 events) that severely impact sim performance. For a tight, script-to-script communication method, use llListen() with the UUID set, as this filtering is done outside LSL.
-#define linked llMessageLinked
+#define linked(...) llMessageLinked(__VA_ARGS__)
 
 
 // list split(string haystack, string sep): returns the fragments of a string haystack split at instances of a single separator string, sep. Consecutive separators will be merged.
@@ -144,18 +144,18 @@
 #define splitnulls(_haystack, _needle) llParseStringKeepNulls(_haystack, (list)(_needle), [])
 
 // string concat(list x, string sep): returns a concatenated form of the elements of list x, inserting string sep between each pair of elements.
-#define concat llDumpList2String
+#define concat(...) llDumpList2String(__VA_ARGS__)
 
 // list delrange(list b, integer x, integer y): returns a copy of a list with the subrange [x, y] removed, inclusive of both endpoints; negative indices count from the end of the list
-#define delrange llDeleteSubList
+#define delrange(...) llDeleteSubList(__VA_ARGS__)
 
 // list delitem(list b, integer n): returns a copy of a list with the element at position n removed; negative indices count from the end of the list. This macro cannot handle list literals, so wrap them in (parens)
 #define delitem(_haystack, _index) llDeleteSubList(_haystack, _index, _index)
 
 // list insert(list a, list b, integer n): returns a copy of list a with the contents of list b inserted before element n; to append to the end of a list, use: a + b
-#define insert llListInsertList
+#define insert(...) llListInsertList(__VA_ARGS__)
 // list shuffle(list x): returns the list with its elements in random order
-#define shuffle llListRandomize
+#define shuffle(...) llListRandomize(__VA_ARGS__)
 
 // string replace(string haystack, string needle, string replacement): returns a copy of haystack with all instances of needle replaced by replacement
 #define replace(_haystack, _old, _new) llReplaceSubString(_haystack, _old, _new, 0)
@@ -165,24 +165,31 @@
 #define vec2str(_vec) ((string)_vec.x + " " + (string)_vec.y + " " + (string)_vec.z)
 
 // string vec2str2(vector v): returns a string "x y z" from a vector <x, y, z>; argument may be a literal, but generated code is worse than vec2str()
-#define vec2str2(_vec) substr(replace((string)(_vec), ", ", " "), 1, -2)
+#define vec2str2(_vec) substr(replace((string)(_vec), ", ", " "), 1, 0xFFFFFFFE)
 
 // vector str2vec(string v): returns a vector <x, y, z> from a string that describes a vector in the format "x y z".
-#define str2vec(__str) (vector)("<" + replace(__str, " ", ",") + ">")
+// DO NOT FEED THIS A VECTOR THAT HAS BEEN CAST TO A STRING; use (vector)str for that.
+// It really does only work for NS-style "x y z" strings. Even a stray space will screw it up.
+// If you're unsure, try sanitize() first.
+#define str2vec(_str) (vector)("<" + replace(_str, " ", ",") + ">")
 
 // "Nothing is true - all is permissible."
-//     - Hassan i Sabbah
+//     - apocryphally attributed to Hassan i Sabbah
+
+// string sanitize(string v): trims and normalizes all whitespace
+#define sanitize(_str) concat(llParseString2List(_str, [" ", "\n", llChar(9), llChar(13)], []), " ")
 
 
 // string format_percentage(float f): converts a float to a percentage, e.g. 0.5 to 50%, or -2.31 to -231%. Always returns an integer.
 #define format_percentage(xxx) ((string)((integer)((xxx) * 100)) + "%")
 
 // string format_float(float f, integer places): truncates a float to the specified precision after the decimal point, e.g. format_float(0.010999, 3) == "0.010"; always rounds toward 0
-#define format_float(_number, _places) llGetSubString( (string) (_number), 0, llSubStringIndex( (string) (_number), ".") + _places )
+// Be wary that _number gets evaluated twice in this macro.
+#define format_float(_number, _places) llGetSubString( (string) (_number), 0, llSubStringIndex( (string) (_number), ".") + (_places) )
 
 
 // list list_union(list x, list y): returns a list containing the elements of list x, followed by any elements of list y that did not appear in list x
-list list_union(list ly, list lx) { /* add the lists, eliminating duplicates */
+list list_union(list lx, list ly) { /* add the lists, eliminating duplicates */
     list lz = [];
 	integer x = count(ly);
 	
@@ -194,25 +201,25 @@ list list_union(list ly, list lx) { /* add the lists, eliminating duplicates */
 }
 
 // list list_exclude(list x, list y): returns a list containing the elements of list x that did not appear in list y
-list list_exclude(list ly, list lx) { /* remove entries in second list from first */
+list list_exclude(list lx, list ly) { /* remove entries in second list from first */
 	list lz = [];
-	integer x = count(ly);
+	integer x = count(lx);
 	
     while(x--)
-        if(!~llListFindList(lx, sublist(ly, x, x)))
-            lz = sublist(ly, x, x) + lz;
+        if(!~llListFindList(ly, sublist(lx, x, x)))
+            lz = sublist(lx, x, x) + lz;
 	
     return lz;
 }
 
 // list list_intersect(list x, list y): returns a list containing the elements from list x that are also in list y; if x contains duplicates, these will be preserved
-list list_intersect(list ly, list lx) { /* remove entries not in both lists */
+list list_intersect(list lx, list ly) { /* remove entries not in both lists */
 	list lz = [];
-	integer x = count(ly);
+	integer x = count(lx);
 	
     while(x--)
-        if(~llListFindList(lx, sublist(ly, x, x)))
-            lz = sublist(ly, x, x) + lz;
+        if(~llListFindList(ly, sublist(lx, x, x)))
+            lz = sublist(lx, x, x) + lz;
 	
     return lz;
 }
@@ -321,28 +328,58 @@ string format_table(list A, integer stride, string separator) {
 
 /* unicode management functions */
 
-// string strleft_byte(string s, integer b): returns a string containing characters from the start of s, so long as they take up no more than b bytes. Fragmented characters are discarded.
+// string strleft_byte(string s, integer b): returns a string containing characters from
+// the start of s, so long as they take up no more than b bytes. Fragmented characters are discarded.
+// This does not support negative indexing; a non-positive b will yield an empty string.
+
+// Note: damaged Unicode characters are a serious threat during a teleport or region crossing,
+// (due to XML serialization?) and can cause scripts to become so dead that even llResetOtherScript()
+// won't fix them. This implementation was rewritten by Claude Opus 5 and should be resilient against
+// this risk even with changes in the underlying VM, but it is not a minimal implementation for any
+// given VM.
+
+// A version closer to the original implementation of TruncateToLength from the Combined Library, that
+// counts the encoded length of a base64 string and uses modular arithmetic to truncate damaged
+// characters, was rejected in favor of a brute-force while() loop to ensure correct behavior on both
+// Mono and Luau.
+
 string strleft_byte(string str, integer bytes) {
-    string temp = llStringToBase64(str);
-    if(strlen(temp) <= (bytes * 8) / 6)
-        return str;
-    temp = llBase64ToString(substr(temp+"==", (bytes * -2) % 3, (bytes * 4 - 1) / 3));
-    integer i = strlen(temp) - 1;
-    if(substr(temp, i, i) != substr(str, i, i))
-        return delstring(temp, i, i); /* last char was multi-byte and was truncated */
-    return temp;
+	if(bytes < 1)
+		return "";
+	
+	string b64 = llStringToBase64(str);
+	integer want = (4 * bytes + 2) / 3;
+	
+	if(strpos(b64 + "=", "=") <= want)
+		return str;
+	
+	b64 = substr(b64, 0, want - 1) + "==";
+	b64 = llBase64ToString(substr(b64, 0, ((want + 3) & 0xFFFFFFFC) - 1));
+	
+	integer i = strlen(b64) - 1;
+	while(i >= 0 && substr(b64, i, i) != substr(str, i, i))
+		--i;
+	
+	if(i < 0)
+		return "";
+	
+	return substr(str, 0, i);
 }
 
 // integer strlen_byte(string s): returns the length of the provided Unicode string in bytes rather than characters (as strlen() would)
+// use function version for longer strings
 integer strlen_byte(string str) {
-	return (( (3 * strpos(llStringToBase64(str)+"=", str = "=")) >> 2 ));
+	str = llStringToBase64(str);
+	return (3 * strpos(str + "=", "=")) >> 2;
 }
 
-// integer strlen_byte_inline(string s): returns the length of the provided Unicode string in bytes rather than characters (as strlen() would) - inline macro version of the strlen_byte() function
-#define strlen_byte_inline(str) (( (3 * strpos(llStringToBase64(str)+"=", "=")) >> 2 ))
+// integer strlen_byte_inline(string s): returns the length of the provided Unicode string in bytes rather than characters
+// (as strlen() would) - inline macro version of the strlen_byte() function, better for small strings
+#define strlen_byte_inline(...) ((3 * strpos(llStringToBase64(__VA_ARGS__) + "=", "=")) >> 2)
 
+// (The above strlen_byte methods were based on StringUTF8Size from the Combined Library.)
 
-// string format_time(float number): returns "x days, hh:NN:SS" format for a number of provided seconds, leaving off days or hours for smaller values; negative values are presented wrapped in -()
+// string format_time(float number): returns "x days, hh:NN:SS" format for a number of provided seconds, leaving off days for smaller values; negative values are presented wrapped in -()
 string format_time(float number) {
 	integer negative;
 	if(number < 0) {
@@ -363,7 +400,6 @@ string format_time(float number) {
     else if(days)
 		output = (string)days + " days, ";
     
-    // if(hours > 0 || days > 0)
 	output += (string)hours + ":";
     
     if(minutes < 10)
@@ -411,5 +447,34 @@ string hex(integer bits) {
 
 // mem_sum(): string describing current memory state
 #define mem_sum() ("[" + llGetScriptName() + "] " + (string)llGetFreeMemory() + " bytes free; " + (string)llGetUsedMemory() + " used (" + (string)((integer)(100 * llGetUsedMemory() / llGetMemoryLimit())) + "%)")
+
+// word_wrap(s, line_length): replaces spaces with linebreaks so that no part of s has more than (line_length - 1) characters between linebreaks; extremely long words will end up on their own lines
+string word_wrap(string s, integer line_length) {
+	integer vl = strlen(s);
+	if(vl < line_length)
+		return s;
+	
+	integer vi = 0;
+	integer vsi = 0;
+	integer vli = 0;
+	while(vi < vl) {
+		if(llOrd(s, vi) == 0x20) {
+			vsi = vi;
+		}
+		if(vi - vli >= line_length && vsi > 0) {
+			s = substr(s, 0, vsi - 1) + "\n" + delstring(s, 0, vsi);
+			vli = vsi;
+			vsi = 0;
+		}
+		++vi;
+	}
+	return s;
+}
+
+string random_string(list options) {
+	return gets(options, llFloor(llFrand(1.0) * count(options)));
+}
+
+#define random_string_inline(...) gets(__VA_ARGS__, llFloor(llFrand(1.0) * count(__VA_ARGS__)))
 
 #endif // UTILS
